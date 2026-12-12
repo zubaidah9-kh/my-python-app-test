@@ -1,0 +1,25 @@
+name: Analyze Code Quality with Custom Radon
+
+on:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  radon-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout User Repository
+        uses: actions/checkout@v4
+
+      - name: Pull & Build Custom Radon Tool
+        run: |
+          git clone --depth 1 https://github.com/zubaidah9-kh/radon-portability-demo.git /tmp/radon_tool
+          docker build -t custom-radon:latest /tmp/radon_tool
+
+      - name: Run Cloud Radon Analysis via Env Vars
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace" \
+            -e RADON_MIN="A" \
+            -e RADON_SHOW_COMPLEXITY="true" \
+            custom-radon:latest cc . --total-average
